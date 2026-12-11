@@ -1,0 +1,21 @@
+# Titkok – soha ne kerüljenek a repóba
+.env
+*.secret
+secrets/
+db_password*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Teszt marker
+docs/teszt-kimenetek/.utolso-marker
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+docs/BEMUTATO.md
+docs/PARANCSOK.md

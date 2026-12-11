@@ -1,0 +1,134 @@
+# Docker Swarm stackfájl – Feladatkezelő
+#
+# Telepítés (manager node-on):
+#   export REGISTRY_USER=<docker-hub-felhasználónév>
+#   docker stack deploy -c stack.yml --with-registry-auth feladat
+#
+# A "docker stack deploy" NEM buildel: az image-eknek már a registryben kell lenniük
+# (lásd scripts/02-build-push.sh).
+
+version: "3.8"
+
+services:
+
+  # ---------- 1. Frontend / web: felhasználói felület + egyetlen publikált belépési pont ----------
+  web:
+    image: ${REGISTRY_USER}/feladatkezelo-web:${APP_VERSION:-1.2.0}
+    ports:
+      - target: 80          # konténer port
+        published: 8080     # host port – CSAK ez van publikálva
+        protocol: tcp
+        mode: ingress       # routing mesh: bármelyik node 8080-as portján elérhető
+    networks:
+      - frontend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    deploy:
+      replicas: 2                   # állapotmentes -> több replika
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 0             # 0 = korlátlan újrapróbálkozás
+        window: 30s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first          # rolling update leállás nélkül
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+
+  # ---------- 2. Backend / API: üzleti logika (állapotmentes) ----------
+  api:
+    image: ${REGISTRY_USER}/feladatkezelo-api:${APP_VERSION:-1.2.0}
+    environment:
+      DB_HOST: db                               # service név -> Swarm DNS
+      DB_PORT: "5432"
+      DB_NAME: feladatok
+      DB_USER: feladat
+      DB_PASSWORD_FILE: /run/secrets/db_password  # jelszó secretből, nem a YAML-ben
+    secrets:
+      - db_password
+    networks:
+      - frontend                    # a web innen éri el
+      - backend                     # innen éri el az adatbázist
+    # NINCS "ports": kívülről nem érhető el
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=2).status == 200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 0
+        window: 30s
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 192M
+
+  # ---------- 3. Adatbázis: tartós adattárolás ----------
+  db:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: feladatok
+      POSTGRES_USER: feladat
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db_data:/var/lib/postgresql/data    # tartós named volume
+    networks:
+      - backend                     # csak a belső hálózaton
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feladat -d feladatok"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    deploy:
+      replicas: 1                   # állapottartó -> 1 példány
+      placement:
+        constraints:
+          - node.role == manager    # mindig ugyanazon a node-on fusson, ahol a volume van
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+
+networks:
+  frontend:
+    driver: overlay                 # web <-> api
+  backend:
+    driver: overlay
+    internal: true                  # api <-> db; nincs kifelé vezető kapcsolat
+
+volumes:
+  db_data:
+    driver: local
+
+secrets:
+  db_password:
+    external: true                  # előre létrehozva: scripts/01-swarm-init.sh

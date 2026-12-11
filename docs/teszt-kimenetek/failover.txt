@@ -1,0 +1,27 @@
+==================== 3. HIBATŰRÉS – egy API task konténerének leállítása ====================
+
+$ docker service ps feladat_api --filter desired-state=running
+ID             NAME            IMAGE                             NODE             DESIRED STATE   CURRENT STATE           ERROR     PORTS
+abkxbbdfz598   feladat_api.1   nerik16/feladatkezelo-api:1.2.0   docker-desktop   Running         Running 4 minutes ago             
+opsprsjpa26h   feladat_api.2   nerik16/feladatkezelo-api:1.2.0   docker-desktop   Running         Running 4 minutes ago             
+ubdo6zrji407   feladat_api.3   nerik16/feladatkezelo-api:1.2.0   docker-desktop   Running         Running 6 seconds ago             
+# Leállítandó konténer: 70846bfad70b
+
+$ docker kill 70846bfad70b
+70846bfad70b
+
+$ docker service ls --filter name=feladat_api
+ID             NAME          MODE         REPLICAS   IMAGE                             PORTS
+z8yi921unns1   feladat_api   replicated   2/3        nerik16/feladatkezelo-api:1.2.0   
+   -> feladat_api kész: 3/3
+# A Swarm új taskot indított a leállított helyett (Failed / Shutdown + új Running sor):
+
+$ docker service ps feladat_api
+ID             NAME                IMAGE                             NODE             DESIRED STATE   CURRENT STATE           ERROR                         PORTS
+abkxbbdfz598   feladat_api.1       nerik16/feladatkezelo-api:1.2.0   docker-desktop   Running         Running 4 minutes ago                                 
+opsprsjpa26h   feladat_api.2       nerik16/feladatkezelo-api:1.2.0   docker-desktop   Running         Running 4 minutes ago                                 
+plzymkav3pgm   feladat_api.3       nerik16/feladatkezelo-api:1.2.0   docker-desktop   Running         Running 3 seconds ago                                 
+ubdo6zrji407    \_ feladat_api.3   nerik16/feladatkezelo-api:1.2.0   docker-desktop   Shutdown        Failed 14 seconds ago   "task: non-zero exit (137)"   
+
+$ curl -s http://localhost:8080/api/info
+{"api_host":"b60591847f92","db_ok":true,"version":"1.2.0"}

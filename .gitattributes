@@ -1,0 +1,5 @@
+# A shell szkriptek Windowson is LF sorvéggel kerüljenek ki (különben a bash "\r" hibát ad)
+*.sh text eol=lf
+*.yml text eol=lf
+*.conf text eol=lf
+Dockerfile text eol=lf

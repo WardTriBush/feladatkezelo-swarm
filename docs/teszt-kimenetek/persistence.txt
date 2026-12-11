@@ -1,0 +1,21 @@
+==================== 4. PERZISZTENCIA – az adatbázis-konténer újralétrehozása ====================
+# Ellenőrzött rekord: teszt-20261211-211649
+
+$ docker volume ls --filter name=feladat_db_data
+DRIVER    VOLUME NAME
+local     feladat_db_data
+# Régi DB konténer: 89feb17b6d40 – törlés (docker rm -f)
+
+$ docker rm -f 89feb17b6d40
+89feb17b6d40
+   -> feladat_db kész: 1/1
+# Új DB konténer: abd97f483b30 (eltér a régitől)
+
+$ docker service ps feladat_db
+ID             NAME               IMAGE                  NODE             DESIRED STATE   CURRENT STATE           ERROR                         PORTS
+vzjaqmk66zef   feladat_db.1       postgres:16.4-alpine   docker-desktop   Running         Running 7 seconds ago                                 
+ojcch2y0a3av    \_ feladat_db.1   postgres:16.4-alpine   docker-desktop   Shutdown        Failed 17 seconds ago   "task: non-zero exit (137)"   
+
+$ curl -s http://localhost:8080/api/tasks | grep -o '"title":"teszt-20261211-211649"' && echo '   -> OK: az adat az újralétrehozás után is megvan'
+"title":"teszt-20261211-211649"
+   -> OK: az adat az újralétrehozás után is megvan

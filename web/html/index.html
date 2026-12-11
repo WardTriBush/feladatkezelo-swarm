@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feladatok – Docker Swarm projekt</title>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== Oldalsáv ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">Feladatok</span>
+      <span class="brand-sub">Docker Swarm projekt</span>
+    </div>
+
+    <nav class="nav" aria-label="Fő navigáció">
+      <a class="nav-item is-active" href="#" aria-current="page">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12M4 10h12M4 15h8" /></svg>
+        Feladatlista
+      </a>
+      <!-- Technikai infó a Swarm bemutatásához: alapból rejtve -->
+      <button id="info-toggle" class="nav-item" type="button" aria-pressed="false" aria-controls="server-info">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="5" rx="1.5"/><rect x="3" y="11" width="14" height="5" rx="1.5"/></svg>
+        Kiszolgáló infó
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+    </nav>
+
+    <p class="sys-status" id="sys-status">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="sys-text">Kapcsolódás…</span>
+    </p>
+  </aside>
+
+  <!-- ===== Tartalom ===== -->
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <h1>Feladatlista</h1>
+        <p class="page-sub">Felírod, beosztod, kipipálod.</p>
+      </div>
+      <button id="new-task" class="btn btn-primary" type="button">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+        Új feladat
+      </button>
+    </header>
+
+    <section class="overview" aria-label="Összesítő">
+      <p class="overview-line" id="ov-line">Még nincs feladat.</p>
+      <div class="bar" id="ov-bar" aria-hidden="true">
+        <span class="seg seg-todo"></span><span class="seg seg-doing"></span><span class="seg seg-done"></span>
+      </div>
+      <ul class="legend">
+        <li><i class="sw sw-todo"></i>Teendő <b id="ov-todo">0</b></li>
+        <li><i class="sw sw-doing"></i>Folyamatban <b id="ov-doing">0</b></li>
+        <li><i class="sw sw-done"></i>Kész <b id="ov-done">0</b></li>
+        <li class="legend-overdue"><i class="sw sw-overdue"></i>Lejárt <b id="ov-overdue">0</b></li>
+      </ul>
+    </section>
+
+    <section id="server-info" class="server-info tech" aria-label="Kiszolgáló infó">
+      <div class="server-info-head">
+        <h2>Kiszolgáló infó</h2>
+        <p>Frissítésenként változhat, mert a Swarm a replikák között osztja el a kéréseket.</p>
+      </div>
+      <dl>
+        <div><dt>Web replika</dt><dd id="web-host">–</dd></div>
+        <div><dt>API replika</dt><dd id="api-host">–</dd></div>
+        <div><dt>Adatbázis</dt><dd id="db-status">–</dd></div>
+        <div><dt>Verzió</dt><dd id="version">–</dd></div>
+      </dl>
+    </section>
+
+    <section class="tasks" aria-label="Feladatok">
+      <div class="toolbar">
+        <label class="search">
+          <span class="sr-only">Keresés</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3 3"/></svg>
+          <input id="search" type="search" placeholder="Keresés a feladatok között" autocomplete="off">
+        </label>
+        <label><span class="sr-only">Állapot szűrő</span>
+          <select id="f-status">
+            <option value="">Minden állapot</option>
+            <option value="todo">Teendő</option>
+            <option value="doing">Folyamatban</option>
+            <option value="done">Kész</option>
+            <option value="overdue">Lejárt</option>
+          </select>
+        </label>
+        <label><span class="sr-only">Prioritás szűrő</span>
+          <select id="f-priority">
+            <option value="">Minden prioritás</option>
+            <option value="high">Magas</option>
+            <option value="normal">Közepes</option>
+            <option value="low">Alacsony</option>
+          </select>
+        </label>
+        <label><span class="sr-only">Rendezés</span>
+          <select id="sort">
+            <option value="due">Határidő szerint</option>
+            <option value="new">Legújabb elöl</option>
+            <option value="priority">Prioritás szerint</option>
+          </select>
+        </label>
+        <button id="refresh" class="btn btn-ghost" type="button" title="Lista frissítése">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 4v3.5h-3.5"/></svg>
+          Frissítés
+        </button>
+      </div>
+
+      <table class="task-table">
+        <thead>
+          <tr>
+            <th class="col-check"><span class="sr-only">Kész</span></th>
+            <th>Feladat</th>
+            <th class="col-prio">Prioritás</th>
+            <th class="col-due">Határidő</th>
+            <th class="col-status">Állapot</th>
+          </tr>
+        </thead>
+        <tbody id="task-list"></tbody>
+      </table>
+
+      <div id="empty" class="empty" hidden>
+        <p class="empty-title" id="empty-title">Üres a lista</p>
+        <p class="empty-text" id="empty-text">Az első feladatot az „Új feladat” gombbal veheted fel.</p>
+      </div>
+    </section>
+
+    <p id="form-error" class="toast" role="alert"></p>
+  </main>
+</div>
+
+<!-- ===== Becsúszó panel: új feladat / szerkesztés ===== -->
+<div id="drawer-backdrop" class="backdrop" hidden></div>
+<aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <form id="task-form" novalidate>
+    <header class="drawer-head">
+      <h2 id="drawer-title">Új feladat</h2>
+      <button type="button" class="icon-btn" id="drawer-close" aria-label="Bezárás">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+      </button>
+    </header>
+
+    <div class="drawer-body">
+      <label class="field">
+        <span>Cím</span>
+        <input id="title" name="title" maxlength="200" required placeholder="Mit kell megcsinálni?">
+      </label>
+
+      <label class="field">
+        <span>Leírás <em>(nem kötelező)</em></span>
+        <textarea id="description" name="description" rows="4" placeholder="Részletek, linkek, megjegyzések"></textarea>
+      </label>
+
+      <fieldset class="field">
+        <legend>Prioritás</legend>
+        <div class="segmented">
+          <label><input type="radio" name="priority" value="low"><span>Alacsony</span></label>
+          <label><input type="radio" name="priority" value="normal" checked><span>Közepes</span></label>
+          <label><input type="radio" name="priority" value="high"><span>Magas</span></label>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span>Határidő <em>(nem kötelező)</em></span>
+        <input id="due" name="due" type="date">
+      </label>
+
+      <fieldset class="field">
+        <legend>Állapot</legend>
+        <div class="segmented">
+          <label><input type="radio" name="status" value="todo" checked><span>Teendő</span></label>
+          <label><input type="radio" name="status" value="doing"><span>Folyamatban</span></label>
+          <label><input type="radio" name="status" value="done"><span>Kész</span></label>
+        </div>
+      </fieldset>
+
+      <p class="drawer-meta tech" id="drawer-meta"></p>
+      <p id="drawer-error" class="field-error" role="alert"></p>
+    </div>
+
+    <footer class="drawer-foot">
+      <button type="button" class="btn btn-danger-ghost" id="delete-btn" hidden>Feladat törlése</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" id="cancel-btn">Mégse</button>
+      <button type="submit" class="btn btn-primary" id="save-btn">Feladat hozzáadása</button>
+    </footer>
+  </form>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" font-family="Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3a4656"/>
+    </marker>
+  </defs>
+  <rect width="860" height="470" fill="#ffffff"/>
+
+  <!-- Internet -->
+  <rect x="20" y="40" width="150" height="70" rx="10" fill="#eef2f7" stroke="#8a97a8"/>
+  <text x="95" y="70" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2430">Felhasználó</text>
+  <text x="95" y="90" text-anchor="middle" font-size="12" fill="#5b6675">böngésző / mobil</text>
+
+  <rect x="20" y="170" width="150" height="80" rx="10" fill="#fff4e6" stroke="#f38020"/>
+  <text x="95" y="200" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2430">Cloudflare</text>
+  <text x="95" y="218" text-anchor="middle" font-size="12" fill="#5b6675">Quick Tunnel</text>
+  <text x="95" y="236" text-anchor="middle" font-size="11" fill="#5b6675">*.trycloudflare.com</text>
+
+  <line x1="95" y1="110" x2="95" y2="168" stroke="#3a4656" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="102" y="145" font-size="11" fill="#5b6675">HTTPS</text>
+
+  <!-- Swarm node -->
+  <rect x="210" y="20" width="630" height="430" rx="14" fill="#f6f9ff" stroke="#1d63ed" stroke-dasharray="6 4"/>
+  <text x="230" y="46" font-size="14" font-weight="600" fill="#1d63ed">Docker Swarm node (manager) · stack: feladat</text>
+
+  <line x1="170" y1="210" x2="250" y2="210" stroke="#3a4656" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="174" y="200" font-size="10" fill="#5b6675">localhost:8080</text>
+
+  <!-- ingress -->
+  <rect x="252" y="170" width="16" height="80" fill="#1d63ed"/>
+  <text x="260" y="268" text-anchor="middle" font-size="10" fill="#1d63ed">ingress</text>
+
+  <!-- frontend network -->
+  <rect x="285" y="70" width="330" height="290" rx="10" fill="#e9f1ff" stroke="#9db8ef"/>
+  <text x="300" y="92" font-size="12" font-weight="600" fill="#3d63b3">overlay: frontend</text>
+
+  <!-- backend network -->
+  <rect x="470" y="200" width="350" height="230" rx="10" fill="#eaf7ef" stroke="#93cfa8"/>
+  <text x="640" y="420" font-size="12" font-weight="600" fill="#2f8a52">overlay: backend (internal)</text>
+
+  <!-- web -->
+  <rect x="300" y="160" width="140" height="100" rx="8" fill="#ffffff" stroke="#1d63ed"/>
+  <text x="370" y="185" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2430">web</text>
+  <text x="370" y="204" text-anchor="middle" font-size="11" fill="#5b6675">nginx 1.27.2 (saját image)</text>
+  <text x="370" y="222" text-anchor="middle" font-size="11" fill="#5b6675">UI + reverse proxy</text>
+  <text x="370" y="244" text-anchor="middle" font-size="12" font-weight="600" fill="#1d63ed">× 2 replika</text>
+  <line x1="268" y1="210" x2="298" y2="210" stroke="#3a4656" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <!-- api -->
+  <rect x="485" y="110" width="150" height="110" rx="8" fill="#ffffff" stroke="#1d63ed"/>
+  <text x="560" y="135" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2430">api</text>
+  <text x="560" y="154" text-anchor="middle" font-size="11" fill="#5b6675">Python 3.12 · Flask</text>
+  <text x="560" y="171" text-anchor="middle" font-size="11" fill="#5b6675">gunicorn (saját image)</text>
+  <text x="560" y="203" text-anchor="middle" font-size="12" font-weight="600" fill="#1d63ed">× 2 → 3 replika</text>
+  <line x1="440" y1="195" x2="483" y2="175" stroke="#3a4656" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="478" y="150" text-anchor="end" font-size="11" fill="#5b6675">http://api:5000</text>
+
+  <!-- db -->
+  <rect x="670" y="250" width="140" height="100" rx="8" fill="#ffffff" stroke="#2f8a52"/>
+  <text x="740" y="275" text-anchor="middle" font-size="14" font-weight="600" fill="#1c2430">db</text>
+  <text x="740" y="294" text-anchor="middle" font-size="11" fill="#5b6675">PostgreSQL 16.4</text>
+  <text x="740" y="312" text-anchor="middle" font-size="11" fill="#5b6675">secret: db_password</text>
+  <text x="740" y="334" text-anchor="middle" font-size="12" font-weight="600" fill="#2f8a52">× 1 replika</text>
+  <line x1="635" y1="200" x2="690" y2="248" stroke="#3a4656" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="655" y="215" font-size="11" fill="#5b6675">db:5432</text>
+
+  <!-- volume -->
+  <path d="M700 372 a40 9 0 0 0 80 0 v34 a40 9 0 0 1 -80 0 z" fill="#ffffff" stroke="#2f8a52"/>
+  <ellipse cx="740" cy="372" rx="40" ry="9" fill="#eaf7ef" stroke="#2f8a52"/>
+  <text x="740" y="398" text-anchor="middle" font-size="11" fill="#1c2430">db_data</text>
+  <line x1="740" y1="350" x2="740" y2="361" stroke="#3a4656" stroke-width="1.6"/>
+</svg>

@@ -1,0 +1,17 @@
+==================== 1. FUNKCIONÁLIS TESZT – adat rögzítése és visszaolvasása ====================
+
+$ curl -s -X POST http://localhost:8080/api/tasks -H 'Content-Type: application/json' -d '{"title":"teszt-20261211-211649","description":"automatikus teszt"}'
+{"created_at":"2026-12-11T20:16:49.905133+00:00","created_by":"b60591847f92","description":"automatikus teszt","done":false,"due_date":null,"id":38,"priority":"normal","status":"todo","title":"teszt-20261211-211649"}
+
+
+$ curl -s http://localhost:8080/api/tasks | grep -o '"title":"teszt-20261211-211649"' && echo '   -> OK: a rögzített adat visszaolvasható'
+"title":"teszt-20261211-211649"
+   -> OK: a rögzített adat visszaolvasható
+
+# Terheléselosztás: melyik API-replika válaszolt 6 egymás utáni kérésre
+X-Served-By: b60591847f92 X-Web-Host: 67a788a7e145
+X-Served-By: a5ffc3b5c77d X-Web-Host: 3d7c930c6ca2
+X-Served-By: b60591847f92 X-Web-Host: 67a788a7e145
+X-Served-By: a5ffc3b5c77d X-Web-Host: 3d7c930c6ca2
+X-Served-By: b60591847f92 X-Web-Host: 67a788a7e145
+X-Served-By: a5ffc3b5c77d X-Web-Host: 3d7c930c6ca2
